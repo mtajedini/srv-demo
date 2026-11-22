@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.db
+*.db-shm
+*.db-wal
+.pytest_cache/
+uploads/
+test_uploads/
+tests/
+alembic/versions/__pycache__/
