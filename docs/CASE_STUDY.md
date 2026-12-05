@@ -19,6 +19,7 @@ a system that fixes exactly that — without overbuilding it.
 | Database | 7 tables, Alembic migration, audit log |
 | Backend | 13 endpoints, role-based access, rate limiting, file upload |
 | Frontend | React + TypeScript SPA, 6 pages, responsive |
+| Internationalisation | English, فارسی (RTL) and Français — dependency-free i18n, runtime language switch, persisted choice, locale-aware dates |
 | Tests | 20 automated tests (auth, permissions, lifecycle, reporting) |
 | QA | independent verification pass (separate agent) |
 | Operations | setup guide, deployment guide, backup/rollback, demo data |

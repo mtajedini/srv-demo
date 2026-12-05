@@ -124,3 +124,28 @@ th { font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: va
 @media (max-width: 720px) {
   .grid.cols-2, .grid.cols-3, .grid.cols-4 { grid-template-columns: 1fr; }
 }
+
+/* --- i18n / RTL support --- */
+.lang-switch {
+  width: auto;
+  padding: 6px 8px;
+  font-size: 13px;
+  border-radius: 8px;
+  flex: 0 0 auto;
+}
+
+html[dir="rtl"] body {
+  font-family: Vazirmatn, Tahoma, "Iranian Sans", "Segoe UI", sans-serif;
+}
+html[dir="rtl"] th,
+html[dir="rtl"] td {
+  text-align: right;
+}
+html[dir="rtl"] .right {
+  margin-left: 0;
+  margin-right: auto;
+}
+html[dir="rtl"] .comment {
+  border-left: 0;
+  border-right: 3px solid var(--line);
+}

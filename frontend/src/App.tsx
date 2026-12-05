@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth";
 import { Layout } from "./components/Layout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { useI18n } from "./i18n/i18n";
 import { AdminPage } from "./pages/Admin";
 import { DashboardPage } from "./pages/Dashboard";
 import { LoginPage } from "./pages/Login";
@@ -13,6 +14,11 @@ function HomeRedirect() {
   const { user } = useAuth();
   if (!user) return <Navigate to="/login" replace />;
   return <Navigate to={user.role === "requester" ? "/requests" : "/dashboard"} replace />;
+}
+
+function NotFound() {
+  const { t } = useI18n();
+  return <div className="layout">{t("common.notFound")}</div>;
 }
 
 export default function App() {
@@ -42,7 +48,7 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
-            <Route path="*" element={<div className="layout">Page not found.</div>} />
+            <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
       </BrowserRouter>

@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { adminApi } from "../api";
 import { useAuth } from "../auth";
+import { useI18n } from "../i18n/i18n";
 import type { Category, Department, Role, User } from "../types";
 
 const ROLES: Role[] = ["requester", "agent", "manager", "admin"];
 
 export function AdminPage() {
   const { user: currentUser } = useAuth();
+  const { t } = useI18n();
   const [departments, setDepartments] = useState<Department[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [users, setUsers] = useState<User[]>([]);
@@ -23,23 +25,24 @@ export function AdminPage() {
       setCategories(categoryData);
       setUsers(userData);
     } catch {
-      setError("Could not load administration data.");
+      setError(t("admin.loadFailed"));
     }
   };
 
   useEffect(() => {
     void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const addDepartment = async () => {
-    const name = window.prompt("Department name");
+    const name = window.prompt(t("admin.promptDept"));
     if (!name) return;
     const created = await adminApi.createDepartment(name, "");
     setDepartments((prev) => [...prev, created]);
   };
 
   const addCategory = async () => {
-    const name = window.prompt("Category name");
+    const name = window.prompt(t("admin.promptCat"));
     if (!name) return;
     const created = await adminApi.createCategory(name, "");
     setCategories((prev) => [...prev, created]);
@@ -64,13 +67,13 @@ export function AdminPage() {
 
   return (
     <>
-      <h2>Administration</h2>
+      <h2>{t("admin.title")}</h2>
 
       <div className="card">
         <div className="row">
-          <h3 style={{ margin: 0 }}>Departments</h3>
+          <h3 style={{ margin: 0 }}>{t("admin.departments")}</h3>
           <span className="right" />
-          <button onClick={addDepartment}>Add department</button>
+          <button onClick={addDepartment}>{t("admin.addDepartment")}</button>
         </div>
         <table>
           <tbody>
@@ -86,9 +89,9 @@ export function AdminPage() {
 
       <div className="card">
         <div className="row">
-          <h3 style={{ margin: 0 }}>Categories</h3>
+          <h3 style={{ margin: 0 }}>{t("admin.categories")}</h3>
           <span className="right" />
-          <button onClick={addCategory}>Add category</button>
+          <button onClick={addCategory}>{t("admin.addCategory")}</button>
         </div>
         <table>
           <tbody>
@@ -98,12 +101,12 @@ export function AdminPage() {
                 <td className="muted">{category.description || "—"}</td>
                 <td>
                   <span className={`badge ${category.is_active ? "answered" : "closed"}`}>
-                    {category.is_active ? "active" : "inactive"}
+                    {category.is_active ? t("admin.active") : t("admin.inactive")}
                   </span>
                 </td>
                 <td className="right">
                   <button className="secondary" onClick={() => toggleCategory(category)}>
-                    Toggle
+                    {t("admin.toggle")}
                   </button>
                 </td>
               </tr>
@@ -113,14 +116,14 @@ export function AdminPage() {
       </div>
 
       <div className="card">
-        <h3 style={{ marginTop: 0 }}>Users</h3>
+        <h3 style={{ marginTop: 0 }}>{t("admin.users")}</h3>
         <table>
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Role</th>
-              <th>Department</th>
+              <th>{t("admin.name")}</th>
+              <th>{t("admin.email")}</th>
+              <th>{t("admin.role")}</th>
+              <th>{t("admin.department")}</th>
             </tr>
           </thead>
           <tbody>
@@ -136,7 +139,7 @@ export function AdminPage() {
                   >
                     {ROLES.map((role) => (
                       <option key={role} value={role}>
-                        {role}
+                        {t(`role.${role}`)}
                       </option>
                     ))}
                   </select>

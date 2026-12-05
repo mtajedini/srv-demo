@@ -1,9 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
+import { useI18n } from "../i18n/i18n";
+import { LanguageSwitcher } from "../components/LanguageSwitcher";
 
 export function LoginPage() {
   const { login, register } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
@@ -24,7 +27,7 @@ export function LoginPage() {
       }
       navigate("/");
     } catch {
-      setError("Authentication failed. Please check the details and try again.");
+      setError(t("login.failed"));
     } finally {
       setBusy(false);
     }
@@ -33,33 +36,36 @@ export function LoginPage() {
   return (
     <div className="center-screen">
       <div className="card auth-card">
-        <h2 style={{ marginTop: 0 }}>SRV</h2>
+        <div className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
+          <h2 style={{ margin: 0 }}>SRV</h2>
+          <LanguageSwitcher />
+        </div>
         <p className="muted" style={{ marginTop: -6 }}>
-          Service Request System
+          {t("app.subtitle")}
         </p>
         <div className="row" style={{ marginBottom: 14 }}>
           <button
             className={mode === "login" ? "" : "secondary"}
             onClick={() => setMode("login")}
           >
-            Sign in
+            {t("login.title")}
           </button>
           <button
             className={mode === "register" ? "" : "secondary"}
             onClick={() => setMode("register")}
           >
-            Register
+            {t("login.register")}
           </button>
         </div>
         <form className="stack" onSubmit={submit}>
           {mode === "register" && (
             <div>
-              <label>Full name</label>
+              <label>{t("login.fullName")}</label>
               <input value={fullName} onChange={(e) => setFullName(e.target.value)} required />
             </div>
           )}
           <div>
-            <label>Email</label>
+            <label>{t("login.email")}</label>
             <input
               type="email"
               value={email}
@@ -68,7 +74,7 @@ export function LoginPage() {
             />
           </div>
           <div>
-            <label>Password</label>
+            <label>{t("login.password")}</label>
             <input
               type="password"
               value={password}
@@ -77,11 +83,10 @@ export function LoginPage() {
             />
           </div>
           {error && <div className="error">{error}</div>}
-          <button disabled={busy}>{busy ? "Please wait…" : "Continue"}</button>
+          <button disabled={busy}>{busy ? t("login.pleaseWait") : t("login.continue")}</button>
         </form>
         <p className="muted" style={{ fontSize: 13, marginBottom: 0 }}>
-          Demo accounts (password <code>demo12345</code>): user@demo.io, agent@demo.io,
-          manager@demo.io, admin@demo.io
+          {t("login.demo")}
         </p>
       </div>
     </div>

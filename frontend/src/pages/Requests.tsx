@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { requestsApi, type RequestQueryParams } from "../api";
 import { useAuth } from "../auth";
+import { useFormatDate, useI18n } from "../i18n/i18n";
 import type { Priority, RequestItem, RequestStatus } from "../types";
 
 const STATUSES: RequestStatus[] = [
@@ -17,6 +18,8 @@ const PRIORITIES: Priority[] = ["low", "medium", "high", "urgent"];
 
 export function RequestsPage() {
   const { user } = useAuth();
+  const { t } = useI18n();
+  const fmt = useFormatDate();
   const [items, setItems] = useState<RequestItem[]>([]);
   const [total, setTotal] = useState(0);
   const [filters, setFilters] = useState<RequestQueryParams>({});
@@ -43,12 +46,12 @@ export function RequestsPage() {
   return (
     <>
       <div className="row" style={{ marginBottom: 14 }}>
-        <h2 style={{ margin: 0 }}>Requests</h2>
-        <span className="muted">{total} total</span>
+        <h2 style={{ margin: 0 }}>{t("requests.title")}</h2>
+        <span className="muted">{t("requests.total", { count: total })}</span>
         <span className="right" />
         {user?.role === "requester" && (
           <Link to="/requests/new">
-            <button>New request</button>
+            <button>{t("nav.newRequest")}</button>
           </Link>
         )}
       </div>
@@ -56,7 +59,7 @@ export function RequestsPage() {
       <div className="card">
         <div className="filters">
           <div>
-            <label>Status</label>
+            <label>{t("requests.status")}</label>
             <select
               value={filters.status ?? ""}
               onChange={(e) =>
@@ -66,16 +69,16 @@ export function RequestsPage() {
                 }))
               }
             >
-              <option value="">All</option>
+              <option value="">{t("common.all")}</option>
               {STATUSES.map((status) => (
                 <option key={status} value={status}>
-                  {status.replace("_", " ")}
+                  {t(`status.${status}`)}
                 </option>
               ))}
             </select>
           </div>
           <div>
-            <label>Priority</label>
+            <label>{t("requests.priority")}</label>
             <select
               value={filters.priority ?? ""}
               onChange={(e) =>
@@ -85,18 +88,18 @@ export function RequestsPage() {
                 }))
               }
             >
-              <option value="">All</option>
+              <option value="">{t("common.all")}</option>
               {PRIORITIES.map((priority) => (
                 <option key={priority} value={priority}>
-                  {priority}
+                  {t(`priority.${priority}`)}
                 </option>
               ))}
             </select>
           </div>
           <div>
-            <label>Search</label>
+            <label>{t("requests.search")}</label>
             <input
-              placeholder="title or description"
+              placeholder={t("requests.searchPlaceholder")}
               defaultValue={filters.q ?? ""}
               onBlur={(e) => setFilters((prev) => ({ ...prev, q: e.target.value || undefined }))}
             />
@@ -105,7 +108,7 @@ export function RequestsPage() {
             <div>
               <label>&nbsp;</label>
               <button className="secondary" onClick={() => setFilters({})}>
-                Clear
+                {t("common.clear")}
               </button>
             </div>
           )}
@@ -114,18 +117,18 @@ export function RequestsPage() {
 
       <div className="card">
         {loading ? (
-          <p className="muted">Loading…</p>
+          <p className="muted">{t("common.loading")}</p>
         ) : items.length === 0 ? (
-          <p className="muted">No requests found.</p>
+          <p className="muted">{t("requests.empty")}</p>
         ) : (
           <table>
             <thead>
               <tr>
-                <th>Ticket</th>
-                <th>Title</th>
-                <th>Status</th>
-                <th>Priority</th>
-                <th>Created</th>
+                <th>{t("requests.colTicket")}</th>
+                <th>{t("requests.colTitle")}</th>
+                <th>{t("requests.colStatus")}</th>
+                <th>{t("requests.colPriority")}</th>
+                <th>{t("requests.colCreated")}</th>
               </tr>
             </thead>
             <tbody>
@@ -136,12 +139,14 @@ export function RequestsPage() {
                   </td>
                   <td>{item.title}</td>
                   <td>
-                    <span className={`badge ${item.status}`}>{item.status.replace("_", " ")}</span>
+                    <span className={`badge ${item.status}`}>{t(`status.${item.status}`)}</span>
                   </td>
                   <td>
-                    <span className={`badge ${item.priority}`}>{item.priority}</span>
+                    <span className={`badge ${item.priority}`}>
+                      {t(`priority.${item.priority}`)}
+                    </span>
                   </td>
-                  <td className="muted">{new Date(item.created_at).toLocaleString()}</td>
+                  <td className="muted">{fmt(item.created_at)}</td>
                 </tr>
               ))}
             </tbody>
